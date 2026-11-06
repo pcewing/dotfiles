@@ -101,3 +101,15 @@ URxvt.background:   [background_opacity]base00
 URxvt.background:   base00
 
 #endif
+
+! Machine-specific overrides, kept out of the repo. Create ~/.Xresources.local
+! on any machine that needs them. For example, to scale for a high-PPI display
+! (96 = 100%, 144 = 150%, 192 = 200%):
+!
+!   echo 'Xft.dpi: 144' > ~/.Xresources.local
+!   xrdb -merge ~/.Xresources
+!
+! Keep this block last so local values override everything above.
+#if __has_include(".Xresources.local")
+#include ".Xresources.local"
+#endif
