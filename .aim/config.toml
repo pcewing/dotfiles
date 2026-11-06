@@ -1,0 +1,105 @@
+# aim layered configuration.
+#
+# This file can live at ~/.config/aim/config.toml (applies to every workspace)
+# and/or <workspace>/.aim/config.toml (applies only to that workspace, and
+# overrides the user-level file setting-by-setting). Every field below is
+# optional; uncomment and edit only the settings you want to change from their
+# built-in default. Command-line flags always override both files.
+#
+# This file holds global-scope settings only. Project- and profile-scoped settings
+# (dev pipeline options, audit commands/timeouts, per-step contexts) go in
+# projects/<p>/project.toml, created with `aim config add-project`; `[dev]` agent
+# settings (harness, model, ...) may also be overridden there.
+#
+# $VAR and ~ are expanded in path-like fields (archive_directory, output_directory).
+
+[dev.archive]
+# Directory `aim dev archive` moves completed changesets into.
+# archive_directory = "$HOME/src/dev-archive"
+
+# When false, `aim dev archive` behaves as if --no-prune were always passed
+# (skips pruning verbose logs/scripts/prompts subdirs from old archived changesets).
+# --no-prune on the command line always wins over this setting.
+# prune = true
+
+[config]
+# Default harness(es) for `aim sync` when --harness is omitted.
+# Accepts one or more of: antigravity, claude, codex, copilot, deepseek, opencode, qwen.
+# default_harnesses = ["copilot"]
+
+# When false, `aim sync` behaves as if --no-gitignore were always passed (skips
+# writing the managed section in .github/.gitignore, or other synced dirs'
+# .gitignore). A workspace-level config.auto_gitignore overrides the user-level
+# one; --no-gitignore on the command line always wins over both.
+# auto_gitignore = true
+
+# Path to the aim framework repository clone (source of templates/ and policy/).
+# Used by `aim dev`, `aim sync`, and `aim bootstrap`. ~ and $VAR are
+# expanded. A workspace-level config.aim_repo overrides this per project.
+# aim_repo = "~/src/aim"
+
+[transcript]
+# Default output directory for `aim transcript export` when --output-directory is omitted.
+# output_directory = "tmp/session-transcripts"
+
+# Default harness(es) for `aim transcript export`/`follow` when --harness is omitted.
+# Accepts one or more of: antigravity, claude, codex, copilot, deepseek, opencode, qwen.
+# default_harnesses = ["codex"]
+
+# Content types omitted by default when --omit is not passed. Pass `--omit none` on
+# the command line to see everything regardless of this setting.
+# Accepts any of: assistant, system, tool-call, tool-result, user.
+# default_omissions = []
+
+[autoprompt]
+# Default AI harness for `aim autoprompt run` / `aim dev run <step>` when --harness
+# is omitted and no per-prompt/top-level `harness` was set in the autoprompt config used
+# to generate the plan.
+# Accepts one of: antigravity, claude, codex, copilot, deepseek, opencode, qwen.
+# default_harness = "copilot"
+
+# Per-harness default model, used when --model is omitted and no per-prompt/top-level
+# `model` was set. Add one [autoprompt.harnesses.<name>] table per harness you want a
+# default model for; <name> must be one of: antigravity, claude, codex, copilot, deepseek, opencode, qwen.
+# [autoprompt.harnesses.copilot]
+# default_model = "claude-sonnet-5"
+
+[dev]
+# Fallback AI harness for `aim dev` plan/execute/audit turns when a role-specific
+# [dev.plan]/[dev.execute]/[dev.audit] table below doesn't set its own. Optional — `ai
+# dev` resolves it at run time; leave it unset to configure it per workspace, and `ai
+# dev` errors if it still can't resolve one. Accepts one of: antigravity, claude, codex, copilot, deepseek, opencode, qwen.
+# harness = "copilot"
+
+# Fallback model for `aim dev` turns (plan/execute/audit). Optional — resolved at run
+# time by the selected harness; unset means "use the harness's own default".
+# model = "claude-sonnet-5"
+
+# Ordered fallback (harness, model) combinations `aim dev run` tries, in order, when a
+# usage/quota limit is detected on an execute or review turn. Empty (the default) keeps
+# the current behavior: the loop stops fatally on the first limit. `model` is optional
+# (unset = the harness's own default). Accepts the same harness names as [dev].harness.
+# [[dev.fallbacks]]
+# harness = "codex"
+# model = "gpt-5"
+
+# MEA round budget for `aim dev run` (the maximum number of execute/audit rounds).
+# max_rounds = 25
+
+[dev.plan]
+# Harness/model for the `aim dev plan` planning turn; fall back to [dev] when unset.
+# Overridable via: `aim dev plan --harness "claude" --model "opus"`.
+harness = "claude"
+model   = "sonnet"
+
+[dev.execute]
+# Harness/model for the Execute step of `aim dev run`; fall back to [dev] when unset.
+# Overridable via: `aim dev run --execute-harness "claude" --execute-model "opus"`.
+harness = "claude"
+model   = "sonnet"
+
+[dev.audit.review]
+# The read-only LLM review sub-step for review-verifiable acceptance criteria.
+# Overridable via: `aim dev run --audit-harness "claude" --audit-model "opus"`.
+harness = "claude"
+model   = "sonnet"

@@ -11,3 +11,5 @@ version_cache.yaml
 version_cache.json5
 .venv/
 /diff.patch
+
+/.aim/dev/
