@@ -58,6 +58,7 @@ set_alias '1' 'ls'      'ls --color'
 set_alias '0' 'lsl'     'ls -l --group-directories-first'
 set_alias '0' 'lss'     'ls --sort=extension --group-directories-first'
 set_alias '0' 'lslt'    'ls -lt --time-style=long-iso --group-directories-first'
+set_alias '0' 'lslta'   'ls -lt --time-style=long-iso --group-directories-first -a'
 
 # Helpers
 set_alias '1' 'grep' 'grep --color=auto'
@@ -129,6 +130,7 @@ fi
 # Git aliases
 if _is_installed 'git'; then
     set_alias '1' 'gs'      'git status --short'
+    set_alias '0' 'gsc'     'git -c color.status=always status --short | less -R'
     set_alias '1' 'gc'      'git commit'
     set_alias '0' 'gco'     'git checkout'
     set_alias '0' 'gcob'    'git checkout -b'

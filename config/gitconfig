@@ -16,6 +16,11 @@
     wl = git worktree list
     wr = git worktree list
 
+    m = git merge
+    # Merge the target branch into the current branch but squash all commits
+    # into a single commit
+    ms = git merge --squash
+
     # current branch
     cbr = rev-parse --abbrev-ref HEAD
 
