@@ -182,7 +182,10 @@ bindsym --release $mod+g exec "firefox 'https://gifcap.dev'"
 # BC3 & BC4
 assign [class="Bcompare"] 5
 # BC5, eventually remove the above
+# TODO: This seems to be wrong
 assign [class="Beyond Compare"] 5
+# This is correct for BC5 on Ubuntu 24.04 as of 2026-10-24
+assign [class="bcompare"] 5
 assign [class="zoom"] 7
 assign [class="Slack"] 8
 assign [class="discord"] 8
