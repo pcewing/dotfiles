@@ -101,8 +101,16 @@ nnoremap <silent> <leader><esc> :noh<cr>
 " Print the current file path
 nnoremap <silent> <leader>p :echo @%<cr>
 
+" Copy file path to clipboard
+nnoremap <silent> <leader>y :let @+ = expand('%')<cr>
+
 " Copy file path and line number of current line to clipboard
-nnoremap <silent> <leader>y :let @+ = join([expand('%'),  line(".")], ':')<cr>
+nnoremap <silent> <leader><C-y> :let @+ = join([expand('%'),  line(".")], ':')<cr>
+
+" Visual mode variants: <leader>y ignores the selection, <leader><C-y> copies
+" the selection's line or line range (file:10 or file:10-17)
+xnoremap <silent> <leader>y :<C-u>let @+ = expand('%')<cr>
+xnoremap <silent> <leader><C-y> :<C-u>let @+ = expand('%') . ':' . line("'<") . (line("'<") == line("'>") ? '' : '-' . line("'>"))<cr>
 
 nnoremap <silent> <leader>x :e ~/.vimrc<cr>
 nnoremap <silent> <leader>r :source ~/.vimrc<cr>

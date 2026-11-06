@@ -129,6 +129,27 @@ function M.copy_file_and_line()
     vim.fn.setreg('+', file_and_line)
 end
 
+function M.copy_file()
+    vim.fn.setreg('+', vim.fn.expand('%'))
+end
+
+-- Copies the current file path and the line(s) covered by the visual
+-- selection to the clipboard, formatted as path/to/file.cpp:42 for a
+-- single line or path/to/file.cpp:10-17 for multiple lines. Must be called
+-- while still in visual mode; leaves visual mode afterward.
+function M.copy_file_and_selection_lines()
+    local start_line = math.min(vim.fn.line('v'), vim.fn.line('.'))
+    local end_line = math.max(vim.fn.line('v'), vim.fn.line('.'))
+
+    local location = vim.fn.expand('%') .. ':' .. start_line
+    if end_line ~= start_line then
+        location = location .. '-' .. end_line
+    end
+    vim.fn.setreg('+', location)
+
+    vim.api.nvim_feedkeys(vim.keycode('<Esc>'), 'nx', false)
+end
+
 -- Copies the given range of lines to the clipboard formatted as a Markdown
 -- code block, prefixed with the file path and line range.
 function M.copy_code_snippet(start_line, end_line)

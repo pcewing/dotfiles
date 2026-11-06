@@ -89,8 +89,24 @@ function M._misc()
     -- Print the current file path
     vim.keymap.set('n', '<leader>p', '<cmd>echo @%<CR>', { desc = 'Print current file path' })
 
+    -- Copy file path to clipboard
+    vim.keymap.set('n', '<leader>y', Util.copy_file, { desc = 'Copy file path to clipboard' })
+
     -- Copy file path and line number of current line to clipboard
-    vim.keymap.set('n', '<leader>y', Util.copy_file_and_line, { desc = 'Copy file:line to clipboard' })
+    vim.keymap.set('n', '<leader><C-y>', Util.copy_file_and_line, { desc = 'Copy file:line to clipboard' })
+
+    -- Visual mode variants: <leader>y ignores the selection, <leader><C-y>
+    -- copies the selection's line or line range (file:10 or file:10-17)
+    vim.keymap.set('x', '<leader>y', function()
+        Util.copy_file()
+        vim.api.nvim_feedkeys(vim.keycode('<Esc>'), 'nx', false)
+    end, { desc = 'Copy file path to clipboard' })
+    vim.keymap.set(
+        'x',
+        '<leader><C-y>',
+        Util.copy_file_and_selection_lines,
+        { desc = 'Copy file:line or file:start-end to clipboard' }
+    )
 
     -- Copy visual selection to clipboard as a Markdown code snippet. This uses
     -- ':' rather than <cmd> so that leaving visual mode passes the selection
