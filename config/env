@@ -11,44 +11,51 @@ is_in_path() {
     esac
 }
 
-append_to_path() {
+prepend_to_path() {
     PATH=$1${PATH:+":$PATH"}
     export PATH
 }
 
-prepend_to_path() {
-    p="$1"
-    export PATH="${PATH}:${p}"
-}
-
-try_append_to_path() {
-    is_in_path "$1" || append_to_path "$1"
+append_to_path() {
+    PATH=${PATH:+"$PATH:"}$1
+    export PATH
 }
 
 try_prepend_to_path() {
     is_in_path "$1" || prepend_to_path "$1"
 }
 
-try_append_to_path "/usr/local/bin"
-try_append_to_path "/usr/local/sbin"
-try_append_to_path "$HOME/bin"
-try_append_to_path "$HOME/.flatpak_aliases"
-try_append_to_path "$HOME/.local/bin"
-try_append_to_path "$DOTFILES/bin"
-try_append_to_path "$HOME/.rvm/bin"
-try_append_to_path "$HOME/.npm-global/bin"
-try_append_to_path "/usr/local/go/bin"
-try_append_to_path "$HOME/go/bin"
-try_append_to_path "$HOME/go"
-try_append_to_path "$HOME/.mix/escripts"
-try_append_to_path "$HOME/box/bin"
+try_append_to_path() {
+    is_in_path "$1" || append_to_path "$1"
+}
+
+try_prepend_to_path "/usr/local/bin"
+try_prepend_to_path "/usr/local/sbin"
+try_prepend_to_path "$HOME/bin"
+try_prepend_to_path "$HOME/.flatpak_aliases"
+try_prepend_to_path "$HOME/.local/bin"
+try_prepend_to_path "$DOTFILES/bin"
+try_prepend_to_path "$HOME/.rvm/bin"
+try_prepend_to_path "$HOME/.npm-global/bin"
+
+export BUN_INSTALL="$HOME/.bun"
+try_prepend_to_path "$BUN_INSTALL/bin"
+
+try_prepend_to_path "/usr/local/go/bin"
+try_prepend_to_path "$HOME/go/bin"
+try_prepend_to_path "$HOME/go"
+try_prepend_to_path "$HOME/.mix/escripts"
+try_prepend_to_path "$HOME/box/bin"
+
+try_append_to_path "$HOME/.opencode/bin"
 
 # TODO: Make sure this matches the path we used. Also, do we need both this and
 # the pyenv stuff below? Maybe stick to one?
-try_prepend_to_path "$HOME/.venv/default/bin"
+# Note that the .pyenv block below will still take precedence over this
+[ -d "$HOME/.venv/default/bin" ] && try_prepend_to_path "$HOME/.venv/default/bin"
 
 if [ -n "${WSL_DISTRO_NAME-}" ]; then
-    try_append_to_path "/mnt/c/bin"
+    try_prepend_to_path "/mnt/c/bin"
 fi
 
 # TODO: Not sure if this is the right place for this or if improvements could
