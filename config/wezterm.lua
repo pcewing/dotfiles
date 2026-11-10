@@ -107,7 +107,13 @@ config.default_domain = 'local'
 
 -- Build launch menu dynamically to include all WSL distributions
 local function build_launch_menu()
-    local menu = {}
+    local menu = {
+        {
+            label = "Git Bash",
+            args = {"C:\\Program Files\\Git\\bin\\bash.exe", "-i", "-l"},
+            domain = { DomainName = 'local' },
+        },
+    }
 
     -- Add all WSL domains dynamically
     for _, domain in ipairs(wezterm.default_wsl_domains()) do
@@ -116,18 +122,6 @@ local function build_launch_menu()
             domain = { DomainName = domain.name },
         })
     end
-
-    -- Add Windows shells
-    table.insert(menu, {
-        label = 'Powershell',
-        args = { 'powershell' },
-        domain = { DomainName = 'local' },
-    })
-    table.insert(menu, {
-        label = 'Git Bash',
-        args = { 'C:\\Program Files\\Git\\bin\\bash.exe', '-i', '-l' },
-        domain = { DomainName = 'local' },
-    })
 
     return menu
 end
