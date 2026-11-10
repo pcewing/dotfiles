@@ -58,7 +58,7 @@ wezterm.on('gui-startup', function(cmd)
         return
     end
 
-    -- Otherwise, spawn default window (Powershell for fast startup)
+    -- Otherwise, spawn the default Git Bash window
     -- and immediately show the launcher
     local tab, pane, window = mux.spawn_window({})
 
@@ -101,8 +101,8 @@ wezterm.on('update-status', function(window, pane)
     end
 end)
 
--- Use Powershell as default for fast startup (launcher lets user choose)
-config.default_prog = { 'powershell' }
+-- Use Git Bash as the default shell (launcher lets user choose another)
+config.default_prog = { 'C:\\Program Files\\Git\\bin\\bash.exe', '-i', '-l' }
 config.default_domain = 'local'
 
 -- Build launch menu dynamically to include all WSL distributions
