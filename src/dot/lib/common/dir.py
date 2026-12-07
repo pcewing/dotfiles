@@ -7,9 +7,9 @@ SCRIPT_DIR = os.path.dirname(SCRIPT_PATH)
 
 
 class Dir:
-    _dot = None
-    _config = None
-    _home = None
+    _dot: str | None = None
+    _config: str | None = None
+    _home: str | None = None
 
     @staticmethod
     def dot() -> str:

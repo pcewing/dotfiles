@@ -25,7 +25,7 @@ def _parse_kv_file(path: str) -> dict[str, str]:
 
 
 class DistroInformation:
-    _data = None
+    _data: "DistroInformation | None" = None
 
     def __init__(self, id: str, release: str, codename: str, description: str) -> None:
         self.id = id

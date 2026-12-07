@@ -55,7 +55,7 @@ class Formatter(logging.Formatter):
 # Lightweight structured logging wrapper around Python's standard logging
 # facilities. No effort has been made to optimize performance.
 class Log:
-    _logger = None
+    _logger: logging.Logger | None = None
 
     @staticmethod
     def parse_level(level_str: str) -> LogLevel:
