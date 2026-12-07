@@ -76,6 +76,10 @@ class VersionCache:
         if not isinstance(entry, dict):
             return None
 
+        # An entry made only by add_failed_attempt has no version to offer.
+        if not entry.get("version"):
+            return None
+
         # If TTL is disabled, return entry immediately
         max_age_days = getattr(VersionCache, "MAX_AGE_DAYS", None)
         if max_age_days is None or max_age_days <= 0:
