@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 
+import os
 import shutil
 import subprocess
 
@@ -8,13 +9,20 @@ from dot.lib.provision.provisioner import IComponentProvisioner, ProvisionerArgs
 
 RUSTUP_INSTALL_URL = "https://sh.rustup.rs"
 
+# Where rustup installs itself. ~/.cargo/bin is put on PATH by the shell config,
+# which may not be loaded in the shell running `dot provision`, so check here too.
+RUSTUP_PATH = os.path.join(os.path.expanduser("~"), ".cargo", "bin", "rustup")
+
 
 class RustProvisioner(IComponentProvisioner):
     def __init__(self, args: ProvisionerArgs) -> None:
         super().__init__(args)
 
     def provision(self) -> None:
-        if shutil.which("rustup") is not None and not self._args.force:
+        rustup_installed = shutil.which("rustup") is not None or os.access(
+            RUSTUP_PATH, os.X_OK
+        )
+        if rustup_installed and not self._args.force:
             Log.info("rustup is already installed, nothing to do")
             return
 

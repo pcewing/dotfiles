@@ -72,7 +72,7 @@ if _is_installed "go"; then
 fi
 
 # Rust configuration
-if _is_installed "rust"; then
+if [ -d "$HOME/.cargo/bin" ]; then
     [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 fi
 
