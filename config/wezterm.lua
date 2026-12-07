@@ -109,8 +109,8 @@ config.default_domain = 'local'
 local function build_launch_menu()
     local menu = {
         {
-            label = "Git Bash",
-            args = {"C:\\Program Files\\Git\\bin\\bash.exe", "-i", "-l"},
+            label = 'Git Bash',
+            args = { 'C:\\Program Files\\Git\\bin\\bash.exe', '-i', '-l' },
             domain = { DomainName = 'local' },
         },
     }
