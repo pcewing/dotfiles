@@ -8,7 +8,7 @@ bootstrap:
 
 .PHONY: provision
 provision:
-	.venv/bin/dot provision
+	dot provision
 
 # Run mypy static type checker against Python files
 .PHONY: mypy

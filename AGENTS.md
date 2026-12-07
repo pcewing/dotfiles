@@ -5,7 +5,7 @@
 A dotfiles management system with a hybrid provisioning approach:
 
 - `bootstrap.sh` — plain Bash. Installs the minimum needed to run the `dot`
-  CLI and creates the `.venv` virtualenv.
+  CLI and installs the `dot` package editable with pipx.
 - `dot provision` — Python provisioners that install everything else
   (apt packages, pip tools, Docker, version-tracked binaries, system config,
   and dotfile links).
@@ -23,7 +23,6 @@ There is no test suite, so "run a single test" does not apply.
 
 ```bash
 ./bootstrap.sh
-source .venv/bin/activate
 dot provision --host <host-name>
 # e.g. dot provision --host personal-desktop
 ```
@@ -48,7 +47,10 @@ into this repository. See `provision_analysis.md` for the migration analysis.
 
 ### Python CLI (`dot`)
 
-`bootstrap.sh` installs the package editable into `.venv`. Subcommands:
+`bootstrap.sh` installs the package editable with its `dev` extras using pipx
+(`pipx install --force --editable ".[dev]"`), so `dot` is on `PATH` in
+`~/.local/bin` without a virtualenv to activate. On Windows it is installed into
+the global Python with `python -m pip install -e ".[dev]"`. Subcommands:
 
 - `dot provision [components]` — run provisioners (`--dry-run`, `--host`, `-t/--tags`, `--upgrade`, `--no-update`, `--no-version-cache`)
 - `dot links <init|clean|diff|backport>` — manage dotfile links from `links.json`; `diff`/`backport` are Windows-only
@@ -65,7 +67,7 @@ into this repository. See `provision_analysis.md` for the migration analysis.
 make mypy      # type-check all Python files
 make fmt-lua   # format all Lua files with stylua
 make bootstrap # run ./bootstrap.sh
-make provision # run .venv/bin/dot provision
+make provision # run dot provision
 .github/scripts/dotfiles_lint.sh # check Lua formatting and run `dot lint` (no make needed)
 ```
 
@@ -86,10 +88,14 @@ preserved, so don't align code by hand.
 
 ### Bootstrap (`bootstrap.sh`)
 
-Installs the prerequisite apt packages (Python, build tools, download tools),
-creates `${DOTFILES}/.venv`, and installs the `dot` package editable into it.
-Keep this list small; everything else belongs in a provisioner. Options:
-`--dir`, `--venv`, `--no-update`, `--provision`.
+Installs the prerequisite apt packages (Python, pipx, build tools, download
+tools), then installs the `dot` package editable with pipx. Keep this list
+small; everything else belongs in a provisioner. Options: `--dir`,
+`--no-update`, `--provision`.
+
+The `pip` provisioner re-installs the `dot` package into whichever Python runs
+the CLI (the pipx virtualenv). Python packages needed outside it, such as
+`pynvim`, come from apt (`python3-*`) so they are installed globally.
 
 ### Provisioners (`src/dot/lib/provision/`)
 

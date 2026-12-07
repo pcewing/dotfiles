@@ -61,7 +61,7 @@ git checkout my-experimental-branch
 ```
 
 Bootstrap the machine. This installs the prerequisites needed to run the `dot`
-CLI and creates the `.venv` virtual environment:
+CLI and installs `dot` with pipx, so it is on `PATH` in `~/.local/bin`:
 
 ```
 cd ~/dot
@@ -76,8 +76,8 @@ to export a `DOT_HOST` variable in `~/.localrc`:
 echo "export DOT_HOST=\"personal-desktop\"" >> ~/.localrc
 ```
 
-Optionally add a snippet to `~/.bashrc` to activate the virtual environment on
-new shells (you can also just run `source ~/dot/.venv/bin/activate` manually).
+If `dot` is not found afterwards, open a new shell so `~/.local/bin` is on
+`PATH`.
 
 Provision the machine. This installs everything else (apt packages, Python
 tools, Docker, version-tracked tools, system configuration, and dotfile links):

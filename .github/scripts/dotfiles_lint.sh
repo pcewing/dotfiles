@@ -13,13 +13,17 @@ status=0
 # reported files, run `make fmt-lua` or `stylua <files>`.
 git ls-files -z '*.lua' | xargs -0 stylua --check || status=1
 
-# Lint the Python code (ruff format, ruff check, mypy) with the repo's dot CLI.
-if [[ -x .venv/bin/dot ]]; then
+# Lint the Python code (ruff format, ruff check, mypy) with the dot CLI on PATH,
+# installed by ./bootstrap.sh (pipx) or, on Windows, by pip into the global
+# Python. A repo .venv is the fallback when dot is not on PATH.
+if command -v dot >/dev/null; then
+    dot_bin=dot
+elif [[ -x .venv/bin/dot ]]; then
     dot_bin=.venv/bin/dot
 elif [[ -x .venv/Scripts/dot.exe ]]; then
     dot_bin=.venv/Scripts/dot.exe
 else
-    echo "error: dot binary not found in .venv; run ./bootstrap.sh" >&2
+    echo "error: dot not found on PATH; run ./bootstrap.sh" >&2
     exit 1
 fi
 "${dot_bin}" lint || status=1

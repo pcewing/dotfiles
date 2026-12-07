@@ -10,13 +10,13 @@ On a fresh Ubuntu (or WSL) machine, clone the repo and run:
 
 ```bash
 ./bootstrap.sh
-source .venv/bin/activate
 dot provision --host <host-name>
 ```
 
 `bootstrap.sh` installs the prerequisites needed to run the `dot` CLI and
-creates the `.venv` virtualenv with the `dot` package installed. `dot provision`
-installs everything else (apt packages, Python tools, Docker, version-tracked
+installs the `dot` package editable with pipx, so `dot` is on `PATH` (in
+`~/.local/bin`) without activating a virtualenv. `dot provision` installs
+everything else (apt packages, Python tools, Docker, version-tracked
 tools, system configuration, dotfile links).
 
 Host profiles live in [hosts.json](./hosts.json). Set `DOT_HOST` in
@@ -33,7 +33,7 @@ echo 'export DOT_HOST="personal-desktop"' >> ~/.localrc
 
 | Command | Purpose |
 |---------|---------|
-| `./bootstrap.sh` | Install prerequisites and the `dot` CLI into `.venv` |
+| `./bootstrap.sh` | Install prerequisites and the `dot` CLI with pipx |
 | `dot provision` | Install/configure everything else |
 | `dot provision --dry-run` | Show what provisioning would do |
 | `dot provision --host <name>` | Use the tags from a `hosts.json` profile |
@@ -50,17 +50,25 @@ dot provision --help
 
 ## CLI
 
-The `dot` CLI is a Python package (src layout). `bootstrap.sh` installs it
-editable into `.venv`; to do it manually:
+The `dot` CLI is a Python package (src layout), installed editable so changes
+to `src/` take effect without reinstalling. Install it with its `dev` extras
+(ruff, mypy, and the other tools `dot lint` and `dot tidy` use).
+
+On Linux, `bootstrap.sh` installs it with pipx; to do it manually:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
+pipx install --force --editable ".[dev]"
 ```
 
-This installs the `dot` console script (`[project.scripts]` in
-`pyproject.toml`) plus `argcomplete` for tab-completion.
+On Windows, install it into the global Python:
+
+```bash
+python -m pip install -e ".[dev]"
+```
+
+Either way this installs the `dot` console script (`[project.scripts]` in
+`pyproject.toml`) plus `argcomplete` for tab-completion. Re-run the install
+after changing dependencies in `pyproject.toml`.
 
 ## Theme
 

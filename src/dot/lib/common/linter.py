@@ -2,6 +2,7 @@
 
 import os
 import shutil
+import sysconfig
 
 from dot.lib.common.dir import Dir
 from dot.lib.common.log import Log
@@ -94,23 +95,31 @@ class Linter:
         if cached is not None:
             return cached
 
-        if os.name == "nt":
-            venv_path = os.path.join(Dir.dot(), ".venv", "Scripts", name + ".exe")
-        else:
-            venv_path = os.path.join(Dir.dot(), ".venv", "bin", name)
+        exe = name + ".exe" if os.name == "nt" else name
 
-        if os.path.isfile(venv_path) and os.access(venv_path, os.X_OK):
-            path = venv_path
-        else:
+        # Prefer the tools installed with the dot package's "dev" extras: the
+        # scripts directory of the Python running the CLI (its pipx virtualenv
+        # on Linux, the global Python on Windows), then a repo .venv if any.
+        candidates = [
+            os.path.join(sysconfig.get_path("scripts"), exe),
+            os.path.join(
+                Dir.dot(), ".venv", "Scripts" if os.name == "nt" else "bin", exe
+            ),
+        ]
+        path = next(
+            (c for c in candidates if os.path.isfile(c) and os.access(c, os.X_OK)),
+            None,
+        )
+
+        if path is None:
             found = shutil.which(name)
             if found is None:
-                repo = Dir.dot()
                 raise LinterError(
-                    f"{name} not found; install the dev extras: "
-                    f"{repo}/.venv/bin/pip install -e '{repo}[dev]'"
+                    f"{name} not found; install the dot package with its dev "
+                    f"extras: pipx install --force --editable '{Dir.dot()}[dev]'"
                 )
             Log.warn(
-                "using tool from PATH; results may differ from the dotfiles virtualenv",
+                "using tool from PATH; results may differ from the dev extras",
                 {"tool": name, "path": found},
             )
             path = found
