@@ -43,6 +43,7 @@ APT_PACKAGES = {
         "python3-jinja2",
         "python3-json5",
         "python3-mistune",
+        "python3-pynvim",      # Neovim's Python provider
         "python3-pytest",
         "python3-pytest-cov",
         "python3-rich",
