@@ -1,11 +1,12 @@
 #!/usr/bin/env python
 
+import json
 import os
 import subprocess
+import urllib.request
 
 from dot.lib.common.archive import Archive
 from dot.lib.common.dir import Dir
-from dot.lib.common.github import Github
 from dot.lib.common.log import Log
 from dot.lib.common.semver import Semver
 from dot.lib.common.shell import Shell
@@ -13,8 +14,8 @@ from dot.lib.common.util import download_file
 from dot.lib.common.version_cache import VersionCache
 from dot.lib.provision.provisioner import IComponentProvisioner, ProvisionerArgs
 
-NODEJS_GITHUB_ORG = "nodejs"
-NODEJS_GITHUB_REPO = "node"
+NODEJS_RELEASE_INDEX_URL = "https://nodejs.org/dist/index.json"
+NODEJS_VERSION_SOURCE = "nodejs.org:lts"
 
 
 class NodeJSProvisioner(IComponentProvisioner):
@@ -98,9 +99,27 @@ class NodeJSProvisioner(IComponentProvisioner):
             return None
 
     @staticmethod
+    def _get_latest_lts_release() -> str:
+        """Returns the newest LTS release tag (e.g. "v26.14.0") from nodejs.org."""
+        with urllib.request.urlopen(NODEJS_RELEASE_INDEX_URL, timeout=30) as response:
+            releases = json.loads(response.read())
+
+        # index.json is ordered newest first; "lts" is a codename string or false.
+        for release in releases:
+            if release.get("lts"):
+                version: str = release["version"]
+                return version
+
+        raise Exception(f"No LTS release found in {NODEJS_RELEASE_INDEX_URL}")
+
+    @staticmethod
     def _get_target_version() -> tuple[str, Semver]:
         cached_version = VersionCache.get_version("nodejs")
-        if cached_version is not None:
+        # Ignore entries cached from another source, e.g. GitHub's latest release.
+        if (
+            cached_version is not None
+            and cached_version.get("source") == NODEJS_VERSION_SOURCE
+        ):
             Log.info(
                 "using cached nodejs version",
                 {
@@ -116,24 +135,16 @@ class NodeJSProvisioner(IComponentProvisioner):
             return cached_version["version"], version
 
         try:
-            latest_release = Github.get_latest_release(
-                NODEJS_GITHUB_ORG, NODEJS_GITHUB_REPO
-            )
+            latest_release = NodeJSProvisioner._get_latest_lts_release()
             latest_version = Semver.parse(latest_release)
             if latest_version is None:
                 raise Exception(f"Failed to parse nodejs version {latest_release}")
         except Exception as e:
             VersionCache.add_failed_attempt(
-                "nodejs",
-                str(e),
-                source=f"github:{NODEJS_GITHUB_ORG}/{NODEJS_GITHUB_REPO}",
+                "nodejs", str(e), source=NODEJS_VERSION_SOURCE
             )
             raise
 
-        VersionCache.update_version(
-            "nodejs",
-            latest_release,
-            f"github:{NODEJS_GITHUB_ORG}/{NODEJS_GITHUB_REPO}",
-        )
+        VersionCache.update_version("nodejs", latest_release, NODEJS_VERSION_SOURCE)
 
         return latest_release, latest_version
