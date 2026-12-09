@@ -89,6 +89,10 @@ dot provision
 
 You can preview the changes with `dot provision --dry-run` first.
 
+The `neovim` component also installs vim-plug if it is missing, even when
+Neovim is already up to date. It uses `$XDG_DATA_HOME/nvim/site/autoload/plug.vim`,
+or `~/.local/share/nvim/site/autoload/plug.vim` if `XDG_DATA_HOME` is unset or empty.
+
 ## Daily Operations
 
 After the initial setup, re-apply the dotfiles configuration with:

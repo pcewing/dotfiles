@@ -10,6 +10,7 @@ from dot.lib.common.github import Github
 from dot.lib.common.log import Log
 from dot.lib.common.semver import Semver
 from dot.lib.common.shell import Shell
+from dot.lib.common.util import download_file
 from dot.lib.common.version_cache import VersionCache
 from dot.lib.provision.provisioner import IComponentProvisioner, ProvisionerArgs
 
@@ -17,6 +18,7 @@ NEOVIM_GITHUB_ORG = "neovim"
 NEOVIM_GITHUB_REPO = "neovim"
 NEOVIM_ARCHIVE_NAME = "nvim-linux-x86_64.tar.gz"
 NEOVIM_ARCHIVE_DIR = "nvim-linux-x86_64"
+VIM_PLUG_URL = "https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim"
 
 
 class NeovimProvisioner(IComponentProvisioner):
@@ -24,6 +26,10 @@ class NeovimProvisioner(IComponentProvisioner):
         super().__init__(args)
 
     def provision(self) -> None:
+        self._provision_neovim()
+        self._install_vim_plug()
+
+    def _provision_neovim(self) -> None:
         target_release, target_version = NeovimProvisioner._get_target_version()
 
         current_version = NeovimProvisioner._get_current_version()
@@ -34,7 +40,7 @@ class NeovimProvisioner(IComponentProvisioner):
                 f"neovim {current_version} is installed but {target_version} is available"
             )
         else:
-            Log.info(f"neovim {target_version} is already installed, nothing to do")
+            Log.info(f"neovim {current_version} is already installed")
             return
 
         staging_dir = Dir.staging("neovim", target_release)
@@ -83,6 +89,18 @@ class NeovimProvisioner(IComponentProvisioner):
             symlink_path,
             True,
             self._args.dry_run,
+        )
+
+    def _install_vim_plug(self) -> None:
+        data_dir = os.getenv("XDG_DATA_HOME") or os.path.join(
+            Dir.home(), ".local", "share"
+        )
+        download_file(
+            VIM_PLUG_URL,
+            os.path.join(data_dir, "nvim", "site", "autoload", "plug.vim"),
+            sudo=False,
+            force=False,
+            dry_run=self._args.dry_run,
         )
 
     @staticmethod
